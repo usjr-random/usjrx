@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Рандомайзер чисел — Тёмная тема</title>
+  <style>
+    body {
+      background: #0b0f14;
+      color: #e6edf3;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 50px;
+    }
+    input, button {
+      padding: 10px;
+      margin: 5px;
+      font-size: 16px;
+    }
+    .number {
+      font-size: 48px;
+      margin: 20px 0;
+    }
+    details {
+      margin-top: 20px;
+      text-align: left;
+      display: inline-block;
+    }
+    .chip {
+      display: inline-block;
+      background: rgba(255,255,255,0.1);
+      padding: 5px 10px;
+      border-radius: 10px;
+      margin: 3px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Рандомайзер</h1>
+  <p>Случайное целое число в заданном диапазоне</p>
+
+  <div>
+    <label>min: <input id="min" type="number" value="1"></label>
+    <label>max: <input id="max" type="number" value="100"></label>
+    <button id="roll">Сгенерировать</button>
+  </div>
+
+  <div class="number" id="number">—</div>
+
+  <p id="rangeInfo"></p>
+
+  <details id="history" hidden>
+    <summary>История</summary>
+    <div id="chips"></div>
+  </details>
+
+  <script>
+    const minEl = document.getElementById('min');
+    const maxEl = document.getElementById('max');
+    const rollBtn = document.getElementById('roll');
+    const numberEl = document.getElementById('number');
+    const rangeInfo = document.getElementById('rangeInfo');
+    const historyWrap = document.getElementById('history');
+    const chips = document.getElementById('chips');
+    let history = [];
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function updateRangeInfo(min, max) {
+      rangeInfo.textContent = `Диапазон: ${min}…${max}`;
+    }
+
+    function updateHistoryUI() {
+      chips.innerHTML = '';
+      history.forEach((entry) => {
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        chip.textContent = `${entry.number} — ${entry.date}`;
+        chips.appendChild(chip);
+      });
+      historyWrap.hidden = history.length === 0;
+    }
+
+    rollBtn.addEventListener('click', () => {
+      const min = parseInt(minEl.value, 10);
+      const max = parseInt(maxEl.value, 10);
+      if (isNaN(min) || isNaN(max)) return;
+      const n = randInt(min, max);
+      numberEl.textContent = n;
+      updateRangeInfo(min, max);
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('ru-RU');
+      const timeStr = now.toLocaleTimeString('ru-RU', {hour: '2-digit', minute: '2-digit', second: '2-digit'});
+      history.unshift({ number: n, date: `${dateStr} ${timeStr}` });
+      if (history.length > 24) history.pop();
+      updateHistoryUI();
+    });
+  </script>
+</body>
+</html>
+
